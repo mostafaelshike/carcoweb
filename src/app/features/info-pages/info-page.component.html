@@ -1,0 +1,173 @@
+<main class="info-page">
+  <div class="info-container">
+    <ng-container [ngSwitch]="page">
+      <ng-container *ngSwitchCase="'about'">
+        <section class="info-hero about-hero">
+          <div class="hero-copy">
+            <span class="eyebrow">{{ 'info.about.eyebrow' | translate }}</span>
+            <h1>{{ 'info.about.title' | translate }}</h1>
+            <p>{{ 'info.about.intro' | translate }}</p>
+            <a routerLink="/cars" class="primary-link">
+              {{ 'info.about.cta' | translate }} <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="hero-photo">
+            <img
+              src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=85"
+              [alt]="'info.about.imageAlt' | translate"
+            />
+            <span class="photo-caption">CARCO</span>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-heading">
+            <span class="eyebrow">{{ 'brand.tagline' | translate }}</span>
+            <h2>{{ 'info.about.valuesTitle' | translate }}</h2>
+            <p>{{ 'info.about.valuesIntro' | translate }}</p>
+          </div>
+          <div class="value-grid">
+            <article class="value-card" *ngFor="let value of aboutValues">
+              <span class="value-number">0{{ value }}</span>
+              <h3>{{ ('info.about.value' + value + '.title') | translate }}</h3>
+              <p>{{ ('info.about.value' + value + '.text') | translate }}</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="steps-panel">
+          <div class="section-heading">
+            <span class="eyebrow">{{ 'nav.showroomCars' | translate }}</span>
+            <h2>{{ 'info.about.stepsTitle' | translate }}</h2>
+          </div>
+          <ol class="steps-list">
+            <li>{{ 'info.about.step1' | translate }}</li>
+            <li>{{ 'info.about.step2' | translate }}</li>
+            <li>{{ 'info.about.step3' | translate }}</li>
+          </ol>
+        </section>
+
+        <section class="audience-section">
+          <div class="section-heading">
+            <span class="eyebrow">{{ 'info.about.audienceEyebrow' | translate }}</span>
+            <h2>{{ 'info.about.audienceTitle' | translate }}</h2>
+            <p>{{ 'info.about.audienceIntro' | translate }}</p>
+          </div>
+          <div class="audience-grid">
+            <article class="audience-card">
+              <span class="service-icon"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></span>
+              <h3>{{ 'info.about.buyerTitle' | translate }}</h3>
+              <p>{{ 'info.about.buyerText' | translate }}</p>
+              <a routerLink="/cars">{{ 'info.about.cta' | translate }} <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+            </article>
+            <article class="audience-card">
+              <span class="service-icon"><i class="fas fa-car-side" aria-hidden="true"></i></span>
+              <h3>{{ 'info.about.sellerTitle' | translate }}</h3>
+              <p>{{ 'info.about.sellerText' | translate }}</p>
+              <a routerLink="/account" [queryParams]="{ addCar: '1' }">{{ 'homePromo.sell.cta' | translate }} <i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+            </article>
+          </div>
+        </section>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'services'">
+        <section class="page-intro">
+          <span class="eyebrow">{{ 'info.services.eyebrow' | translate }}</span>
+          <h1>{{ 'info.services.title' | translate }}</h1>
+          <p>{{ 'info.services.intro' | translate }}</p>
+        </section>
+
+        <section class="service-grid">
+          <article class="service-card" *ngFor="let service of serviceCards">
+            <span class="service-icon"><i class="fas" [ngClass]="service.icon" aria-hidden="true"></i></span>
+            <h2>{{ ('info.services.' + service.key + '.title') | translate }}</h2>
+            <p>{{ ('info.services.' + service.key + '.text') | translate }}</p>
+            <a *ngIf="service.key === 'browse' || service.key === 'showroom' || service.key === 'owner'" routerLink="/cars">
+              {{ 'info.services.cta' | translate }} <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            </a>
+            <a *ngIf="service.key === 'list'" routerLink="/account" [queryParams]="{ addCar: '1' }">
+              {{ 'homePromo.sell.cta' | translate }} <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            </a>
+            <a *ngIf="service.key === 'trade'" routerLink="/cars">
+              {{ 'homePromo.trade.cta' | translate }} <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            </a>
+          </article>
+        </section>
+
+        <section class="service-steps">
+          <div class="section-heading">
+            <span class="eyebrow">{{ 'info.services.processEyebrow' | translate }}</span>
+            <h2>{{ 'info.services.processTitle' | translate }}</h2>
+            <p>{{ 'info.services.processIntro' | translate }}</p>
+          </div>
+          <div class="service-step-grid">
+            <article class="service-step" *ngFor="let step of serviceSteps">
+              <span>0{{ step }}</span>
+              <h3>{{ ('info.services.step' + step + '.title') | translate }}</h3>
+              <p>{{ ('info.services.step' + step + '.text') | translate }}</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="callout-panel">
+          <div>
+            <h2>{{ 'info.services.ctaTitle' | translate }}</h2>
+            <p>{{ 'info.services.ctaText' | translate }}</p>
+          </div>
+          <a routerLink="/cars" class="primary-link">
+            {{ 'info.services.cta' | translate }} <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          </a>
+        </section>
+      </ng-container>
+
+      <ng-container *ngSwitchCase="'contact'">
+        <section class="contact-hero">
+          <span class="eyebrow">{{ 'info.contact.eyebrow' | translate }}</span>
+          <h1>{{ 'info.contact.title' | translate }}</h1>
+          <p>{{ 'info.contact.intro' | translate }}</p>
+        </section>
+
+        <section class="contact-grid">
+          <a class="contact-card" href="mailto:info@carco.com">
+            <span class="contact-icon"><i class="fas fa-envelope" aria-hidden="true"></i></span>
+            <span class="contact-label">{{ 'info.contact.emailLabel' | translate }}</span>
+            <strong>{{ 'footer.email' | translate }}</strong>
+            <span class="contact-description">{{ 'info.contact.email' | translate }}</span>
+          </a>
+          <a class="contact-card" href="tel:+201000000000">
+            <span class="contact-icon"><i class="fas fa-phone" aria-hidden="true"></i></span>
+            <span class="contact-label">{{ 'info.contact.phoneLabel' | translate }}</span>
+            <strong>{{ 'footer.phone' | translate }}</strong>
+            <span class="contact-description">{{ 'info.contact.phone' | translate }}</span>
+          </a>
+        </section>
+
+        <section class="contact-note">
+          <span class="note-icon"><i class="fas fa-info-circle" aria-hidden="true"></i></span>
+          <div>
+            <h2>{{ 'info.contact.hoursTitle' | translate }}</h2>
+            <p>{{ 'info.contact.hoursText' | translate }}</p>
+          </div>
+          <a routerLink="/cars" class="outline-link">{{ 'info.contact.browseCta' | translate }}</a>
+        </section>
+
+        <section class="contact-faq">
+          <div class="section-heading">
+            <span class="eyebrow">{{ 'info.contact.faqEyebrow' | translate }}</span>
+            <h2>{{ 'info.contact.faqTitle' | translate }}</h2>
+            <p>{{ 'info.contact.faqIntro' | translate }}</p>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item" *ngFor="let question of contactQuestions" [open]="question === 1">
+              <summary>
+                <span>{{ ('info.contact.question' + question) | translate }}</span>
+                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+              </summary>
+              <p>{{ ('info.contact.answer' + question) | translate }}</p>
+            </details>
+          </div>
+        </section>
+      </ng-container>
+    </ng-container>
+  </div>
+</main>

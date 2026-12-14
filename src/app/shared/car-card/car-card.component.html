@@ -1,0 +1,135 @@
+<article
+  class="car-card"
+  [class.has-secondary-image]="secondaryImage && !secondaryImageFailed"
+  [class.is-sold]="isSold"
+  role="group"
+  tabindex="0"
+  [attr.aria-label]="car.name"
+  (click)="openDetails()"
+  (keydown)="onCardKeydown($event)"
+>
+  <!-- Visual Stage -->
+  <div class="card-media">
+    <div class="media-shimmer" *ngIf="mainImage && !imageFailed && !imageLoaded" aria-hidden="true"></div>
+
+    <img
+      *ngIf="mainImage && !imageFailed; else imagePlaceholder"
+      [src]="mainImage"
+      [alt]="car.name"
+      class="car-img car-img-primary"
+      [class.loaded]="imageLoaded"
+      loading="lazy"
+      (load)="onImageLoad()"
+      (error)="onImageError()"
+    />
+
+    <img
+      *ngIf="secondaryImage && !secondaryImageFailed"
+      [src]="secondaryImage"
+      alt=""
+      aria-hidden="true"
+      class="car-img car-img-secondary"
+      loading="lazy"
+      (error)="onSecondaryImageError()"
+    />
+
+    <ng-template #imagePlaceholder>
+      <div class="car-img-placeholder" aria-hidden="true">
+        <i class="fas fa-car-side"></i>
+        <span>{{ 'carCard.noImage' | translate }}</span>
+      </div>
+    </ng-template>
+
+    <div class="media-scrim" aria-hidden="true"></div>
+
+    <!-- Top Badges -->
+    <div class="media-top-row">
+      <div class="media-badges">
+        <span class="type-pill" [ngClass]="operationTypeClass">
+          {{ carTypeTag | translate }}
+        </span>
+        <span *ngIf="discountPercent > 0" class="discount-pill">
+          -{{ discountPercent }}%
+        </span>
+      </div>
+
+      <span class="stock-pill" [ngClass]="statusClass">
+        <span class="stock-dot" aria-hidden="true"></span>
+        {{ statusTag | translate }}
+      </span>
+    </div>
+
+    <!-- Subtle Quick View Action -->
+    <button
+      type="button"
+      class="quick-view-pill"
+      [attr.aria-label]="'carCard.quickView' | translate"
+      (click)="openDetails(); $event.stopPropagation()"
+    >
+      <i class="fas fa-expand" aria-hidden="true"></i>
+      <span>{{ 'carCard.quickView' | translate }}</span>
+    </button>
+  </div>
+
+  <!-- Editorial Content -->
+  <div class="card-body">
+    <div class="card-meta-top">
+      <span class="source-label" *ngIf="modelType === 'Car'">
+        <i class="fas fa-gem" aria-hidden="true"></i>
+        {{ vehicleCategory || ('cars.sourceShowroom' | translate) }}
+      </span>
+      <span class="source-label owner" *ngIf="modelType === 'Caruser'">
+        <i class="fas fa-user-check" aria-hidden="true"></i>
+        {{ car.ownerName || ('userMarket.tag' | translate) }}
+      </span>
+      <span class="year-chip" *ngIf="car.year">{{ car.year }}</span>
+    </div>
+
+    <h3 class="car-title" [title]="car.name">{{ car.name }}</h3>
+
+    <!-- Clean Specification Strip -->
+    <div class="specs-strip" *ngIf="car.kilometers !== undefined || car.transmission || car.fuelType || car.color">
+      <span class="spec-chip" *ngIf="car.kilometers !== undefined && car.kilometers !== null">
+        <i class="fas fa-gauge-high" aria-hidden="true"></i>
+        {{ car.kilometers | number }} {{ 'carCard.km' | translate }}
+      </span>
+      <span class="spec-chip" *ngIf="car.transmission?.trim()">
+        <i class="fas fa-gear" aria-hidden="true"></i>
+        {{ car.transmission }}
+      </span>
+      <span class="spec-chip" *ngIf="car.fuelType?.trim()">
+        <i class="fas fa-gas-pump" aria-hidden="true"></i>
+        {{ car.fuelType }}
+      </span>
+      <span class="spec-chip" *ngIf="!car.transmission?.trim() && !car.fuelType?.trim() && car.color?.trim()">
+        <i class="fas fa-palette" aria-hidden="true"></i>
+        {{ car.color }}
+      </span>
+    </div>
+
+    <!-- Price & Cart Footer -->
+    <div class="card-footer">
+      <div class="price-stack">
+        <div class="price-original" *ngIf="hasDiscount">
+          {{ formattedOriginalPrice }} {{ 'carCard.currency' | translate }}
+        </div>
+        <div class="price-current">
+          <span class="price-amount">{{ formattedPrice }}</span>
+          <span class="price-currency">{{ 'carCard.currency' | translate }}</span>
+          <span class="price-unit" *ngIf="isRental">{{ 'carCard.perDay' | translate }}</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn-add-cart"
+        [class.in-cart]="inCart"
+        [disabled]="isSold"
+        (click)="addToCart($event)"
+      >
+        <i class="fas" [ngClass]="isSold ? 'fa-ban' : (inCart ? 'fa-check' : 'fa-bag-shopping')" aria-hidden="true"></i>
+        <span>{{ isSold ? ('carCard.soldOut' | translate) : (inCart ? ('carCard.inCart' | translate) : ('carCard.addToCart' | translate)) }}</span>
+      </button>
+    </div>
+  </div>
+</article>

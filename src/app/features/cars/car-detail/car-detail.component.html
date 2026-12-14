@@ -1,0 +1,372 @@
+<ng-template #detailContent>
+  <div class="detail-page" *ngIf="!loading && carData">
+    <div class="detail-container">
+      <nav class="breadcrumb" *ngIf="!modalHost" aria-label="Breadcrumb">
+        <a routerLink="/home">{{ 'detail.home' | translate }}</a>
+        <i class="fas fa-chevron-left sep-icon" aria-hidden="true"></i>
+        <a [routerLink]="modelType === 'Caruser' ? '/cars/user-cars' : '/cars/showroom'">{{ 'detail.cars' | translate }}</a>
+        <i class="fas fa-chevron-left sep-icon" aria-hidden="true"></i>
+        <span class="current">{{ carData.name }}</span>
+      </nav>
+
+      <div class="detail-grid">
+        <!-- Gallery Column -->
+        <div class="gallery-section">
+          <div class="main-image-box" [class.is-loading]="selectedImage && !detailImageFailed && !detailImageLoaded">
+            <img
+              *ngIf="selectedImage && !detailImageFailed; else detailImagePlaceholder"
+              [src]="selectedImage"
+              [alt]="carData.name"
+              class="active-img"
+              [class.loaded]="detailImageLoaded"
+              (load)="detailImageLoaded = true"
+              (error)="detailImageFailed = true; detailImageLoaded = false"
+            />
+            <ng-template #detailImagePlaceholder>
+              <div class="detail-image-placeholder">
+                <i class="fas fa-car-side" aria-hidden="true"></i>
+                <span>{{ 'carCard.noImage' | translate }}</span>
+              </div>
+            </ng-template>
+
+            <button
+              type="button"
+              class="gallery-nav prev"
+              *ngIf="galleryImages.length > 1"
+              aria-label="Previous image"
+              (click)="selectAdjacentImage(-1); $event.stopPropagation()"
+            >
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="gallery-nav next"
+              *ngIf="galleryImages.length > 1"
+              aria-label="Next image"
+              (click)="selectAdjacentImage(1); $event.stopPropagation()"
+            >
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="gallery-bottom-bar" *ngIf="galleryImages.length > 1">
+              <span class="gallery-count">{{ currentImageIndex + 1 }} / {{ galleryImages.length }}</span>
+            </div>
+          </div>
+
+          <div class="thumbnails-row" *ngIf="galleryImages.length > 1">
+            <button
+              type="button"
+              *ngFor="let img of galleryImages; let i = index"
+              class="thumb-item"
+              [class.active]="selectedImage === img"
+              [attr.aria-label]="'Image ' + (i + 1)"
+              [attr.aria-pressed]="selectedImage === img"
+              (click)="selectImage(img)"
+            >
+              <img [src]="img" alt="" loading="lazy" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Details Column -->
+        <div class="info-section">
+          <div class="header-card">
+            <div class="header-pills">
+              <span class="type-pill" [ngClass]="isRental ? 'rent' : 'sale'">
+                {{ isRental ? ('detail.forRentBadge' | translate) : ('detail.forSaleBadge' | translate) }}
+              </span>
+              <span class="status-pill" [class.sold]="isSold">
+                <span class="status-dot" aria-hidden="true"></span>
+                {{ isSold ? ('carCard.status.sold' | translate) : ('carCard.status.available' | translate) }}
+              </span>
+              <span class="discount-pill" *ngIf="discountPercent > 0">-{{ discountPercent }}%</span>
+            </div>
+
+            <h1 class="car-title" [attr.id]="modalHost ? 'car-detail-modal-title' : null">{{ carData.name }}</h1>
+
+            <div class="price-row">
+              <div class="price-tag">
+                <span class="price-num">{{ carData.price | number }}</span>
+                <span class="currency">{{ 'carCard.currency' | translate }}</span>
+                <span class="unit" *ngIf="isRental">{{ 'carCard.perDay' | translate }}</span>
+              </div>
+              <span class="original-price" *ngIf="hasDiscount">
+                {{ carData.originalPrice | number }} {{ 'carCard.currency' | translate }}
+              </span>
+            </div>
+
+            <!-- Quantity & Cart / Order Controls -->
+            <div class="purchase-controls">
+              <div class="qty-control" *ngIf="!isSold">
+                <span class="qty-label">{{ isRental ? ('detail.rentalDays' | translate) : ('detail.quantity' | translate) }}</span>
+                <div class="qty-stepper">
+                  <button type="button" (click)="decrementQuantity()" [disabled]="quantity <= 1" aria-label="Decrease">
+                    <i class="fas fa-minus" aria-hidden="true"></i>
+                  </button>
+                  <span>{{ quantity }}</span>
+                  <button type="button" (click)="incrementQuantity()" [disabled]="quantity >= 30" aria-label="Increase">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="action-buttons">
+                <button
+                  type="button"
+                  class="btn-cart-primary"
+                  [class.in-cart]="inCart"
+                  [disabled]="isSold"
+                  (click)="addToCart()"
+                >
+                  <i class="fas" [ngClass]="isSold ? 'fa-ban' : (inCart ? 'fa-check' : 'fa-bag-shopping')" aria-hidden="true"></i>
+                  <span>{{ isSold ? ('carCard.soldOut' | translate) : (inCart ? ('carCard.inCart' | translate) : ('carCard.addToCart' | translate)) }}</span>
+                </button>
+
+                <button type="button" (click)="openBookingModal()" class="btn-instant-order" [disabled]="isSold">
+                  <i class="fas" [ngClass]="isRental ? 'fa-key' : 'fa-bolt'" aria-hidden="true"></i>
+                  <span>{{ isRental ? ('carCard.bookRent' | translate) : ('carCard.book' | translate) }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Owner Info (Caruser) -->
+          <div class="seller-box" *ngIf="modelType === 'Caruser'">
+            <div class="seller-avatar"><i class="fas fa-user-tie" aria-hidden="true"></i></div>
+            <div class="seller-info">
+              <span class="seller-eyebrow">{{ 'carCard.owner' | translate }}</span>
+              <h4>{{ carData.ownerName }}</h4>
+              <div class="seller-contacts">
+                <a *ngIf="carData.ownerPhone" [href]="'tel:' + carData.ownerPhone">
+                  <i class="fas fa-phone" aria-hidden="true"></i> {{ carData.ownerPhone }}
+                </a>
+                <a *ngIf="carData.ownerEmail" [href]="'mailto:' + carData.ownerEmail">
+                  <i class="fas fa-envelope" aria-hidden="true"></i> {{ carData.ownerEmail }}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Specifications -->
+          <div class="info-card">
+            <h3><i class="fas fa-sliders" aria-hidden="true"></i> {{ 'detail.specsTitle' | translate }}</h3>
+            <div class="specs-table">
+              <div class="spec-row" *ngIf="carData.year">
+                <span class="label">سنة الصنع</span>
+                <span class="value">{{ carData.year }}</span>
+              </div>
+              <div class="spec-row" *ngIf="carData.kilometers !== undefined">
+                <span class="label">المسافة المقطوعة</span>
+                <span class="value">{{ carData.kilometers | number }} كم</span>
+              </div>
+              <div class="spec-row" *ngIf="carData.horsepower">
+                <span class="label">القوة الحصانية</span>
+                <span class="value">{{ carData.horsepower }} حصان</span>
+              </div>
+              <div class="spec-row" *ngIf="carData.engineCapacity">
+                <span class="label">سعة المحرك</span>
+                <span class="value">{{ carData.engineCapacity }} CC</span>
+              </div>
+              <div class="spec-row" *ngIf="carData.doors">
+                <span class="label">عدد الأبواب</span>
+                <span class="value">{{ carData.doors }}</span>
+              </div>
+              <div class="spec-row" *ngIf="carData.transmission">
+                <span class="label">ناقل الحركة</span>
+                <span class="value">{{ carData.transmission }}</span>
+              </div>
+              <div class="spec-row" *ngIf="carData.fuelType">
+                <span class="label">نوع الوقود</span>
+                <span class="value">{{ carData.fuelType }}</span>
+              </div>
+              <div class="spec-row" *ngIf="carData.color">
+                <span class="label">اللون الخارجي</span>
+                <span class="value">{{ carData.color }}</span>
+              </div>
+              <div class="spec-row" *ngIf="carData.factoryCondition">
+                <span class="label">حالة الفابريكا</span>
+                <span class="value">{{ carData.factoryCondition }}</span>
+              </div>
+              <div class="spec-row" *ngIf="carData.modification">
+                <span class="label">التعديلات</span>
+                <span class="value">{{ carData.modification }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="info-card" *ngIf="carData.description">
+            <h3><i class="fas fa-align-right" aria-hidden="true"></i> {{ 'detail.descTitle' | translate }}</h3>
+            <p class="desc-text">{{ carData.description }}</p>
+          </div>
+
+          <!-- Features -->
+          <div class="info-card" *ngIf="carData.features && carData.features.length > 0">
+            <h3><i class="fas fa-sparkles" aria-hidden="true"></i> {{ 'detail.featuresTitle' | translate }}</h3>
+            <div class="features-list">
+              <span class="feature-badge" *ngFor="let f of carData.features">
+                <i class="fas fa-check" aria-hidden="true"></i> {{ f }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Vehicles on Full Page -->
+      <section class="related-section" *ngIf="!modalHost && relatedCars.length > 0">
+        <div class="related-header">
+          <div>
+            <h2>{{ 'detail.relatedTitle' | translate }}</h2>
+            <p>{{ 'detail.relatedSubtitle' | translate }}</p>
+          </div>
+        </div>
+        <div class="cars-grid">
+          <app-car-card
+            *ngFor="let related of relatedCars"
+            [car]="related"
+            [modelType]="modelType"
+          ></app-car-card>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="detail-container detail-loading">
+    <app-skeleton [count]="1" type="detail" label="جارٍ تحميل تفاصيل السيارة"></app-skeleton>
+  </div>
+
+  <div *ngIf="detailError && !loading" class="detail-container detail-load-error" role="alert">
+    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+    <p>{{ detailError }}</p>
+    <button type="button" class="btn btn-primary" (click)="loadCarDetail()">إعادة المحاولة</button>
+  </div>
+</ng-template>
+
+<!-- Instant Booking Modal -->
+<ng-template #bookingModalContent>
+  <div class="modal-backdrop" *ngIf="isBookingModalOpen" (click)="closeBookingModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">CARCO CONCIERGE</span>
+          <h3>{{ isRental ? 'تأكيد حجز الإيجار' : 'تأكيد طلب الشراء' }}</h3>
+        </div>
+        <button type="button" (click)="closeBookingModal()" class="btn-close-modal" aria-label="Close">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="bookingForm" (ngSubmit)="submitOrder()" class="modal-body">
+        <div class="summary-card">
+          <h4>{{ carData.name }}</h4>
+          <div class="total-price-display">
+            الإجمالي: <strong>{{ calculatedTotalPrice | number }} {{ 'carCard.currency' | translate }}</strong>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>{{ 'checkout.fullName' | translate }}</label>
+            <input type="text" formControlName="fullName" />
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'checkout.email' | translate }}</label>
+            <input type="email" formControlName="email" />
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'checkout.phone' | translate }}</label>
+            <input type="text"             formControlName="phone" placeholder="رقم الهاتف" />
+          </div>
+
+          <div class="form-group">
+            <label>{{ 'checkout.city' | translate }}</label>
+            <input type="text" formControlName="city" />
+          </div>
+
+          <div class="form-group full-width">
+            <label>{{ 'checkout.address' | translate }}</label>
+            <input type="text" formControlName="address" placeholder="اسم الشارع والمنطقة..." />
+          </div>
+
+          <ng-container *ngIf="isRental">
+            <div class="form-group">
+              <label>{{ 'checkout.rentStart' | translate }}</label>
+              <input type="date" formControlName="rentStart" />
+            </div>
+            <div class="form-group">
+              <label>{{ 'checkout.rentEnd' | translate }}</label>
+              <input type="date" formControlName="rentEnd" />
+            </div>
+          </ng-container>
+
+          <div class="form-group full-width">
+            <label>{{ 'checkout.paymentMethod' | translate }}</label>
+            <select formControlName="paymentMethod">
+              <option value="Cash">نقداً عند الاستلام (Cash)</option>
+              <option value="Bank Transfer">تحويل بنكي مباشر</option>
+              <option value="Visa/Mastercard">بطاقة ائتمان / فيزا</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <label>{{ 'checkout.notes' | translate }}</label>
+            <input type="text" formControlName="notes" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" (click)="closeBookingModal()" class="btn btn-outline">{{ 'nav.cancel' | translate }}</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submittingOrder">
+            <span *ngIf="!submittingOrder">{{ 'checkout.submitBtn' | translate }} <i class="fas fa-check"></i></span>
+            <span *ngIf="submittingOrder"><i class="fas fa-spinner fa-spin"></i> {{ 'checkout.submitting' | translate }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Modal Host Wrapper -->
+<ng-container *ngIf="modalHost; else routeDetailContent">
+  <div *ngIf="isModalOpen" class="detail-modal-backdrop" (click)="onModalBackdropClick()">
+    <section
+      #modalDialog
+      class="detail-modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="car-detail-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="detail-modal-topbar">
+        <button
+          *ngIf="carData && !loading"
+          type="button"
+          class="detail-modal-link"
+          (click)="openFullPage()"
+        >
+          <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          <span>{{ 'detail.openFullPage' | translate }}</span>
+        </button>
+
+        <button
+          #modalCloseButton
+          type="button"
+          class="detail-modal-close"
+          aria-label="إغلاق تفاصيل السيارة"
+          (click)="closeDetailModal()"
+        >
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <ng-container *ngTemplateOutlet="detailContent"></ng-container>
+    </section>
+    <ng-container *ngTemplateOutlet="bookingModalContent"></ng-container>
+  </div>
+</ng-container>
+
+<ng-template #routeDetailContent>
+  <ng-container *ngTemplateOutlet="detailContent"></ng-container>
+  <ng-container *ngTemplateOutlet="bookingModalContent"></ng-container>
+</ng-template>

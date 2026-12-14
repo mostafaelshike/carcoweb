@@ -1,0 +1,126 @@
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.skeleton-grid.detail-layout {
+  grid-template-columns: 1fr;
+}
+
+.skeleton-card,
+.skeleton-detail {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.skeleton-card.table-row,
+.skeleton-card.stat-card {
+  min-height: 108px;
+  padding: 20px;
+}
+
+.skeleton-card.table-row {
+  grid-column: 1 / -1;
+  min-height: 72px;
+}
+
+.skeleton-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 28px;
+  padding: 22px;
+}
+
+.skeleton-image,
+.skeleton-line,
+.skeleton-box,
+.skeleton-pill {
+  background: linear-gradient(90deg, #EBF0F7 25%, #F8FAFC 50%, #EBF0F7 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.35s infinite linear;
+}
+
+.skeleton-image {
+  aspect-ratio: 16 / 10;
+}
+
+.skeleton-image.detail-image {
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+}
+
+.skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+}
+
+.skeleton-detail .skeleton-lines {
+  padding: 8px 4px;
+}
+
+.skeleton-line {
+  height: 11px;
+  border-radius: 999px;
+}
+
+.skeleton-line.title {
+  width: 72%;
+  height: 18px;
+}
+
+.skeleton-line.price {
+  width: 40%;
+  height: 22px;
+}
+
+.skeleton-line.short { width: 34%; }
+
+.skeleton-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.skeleton-pill {
+  width: 96px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.skeleton-specs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.skeleton-box {
+  height: 52px;
+  border-radius: 12px;
+}
+
+.skeleton-line.button {
+  width: 100%;
+  height: 48px;
+  margin-top: auto;
+  border-radius: 14px;
+}
+
+@media (max-width: 1024px) {
+  .skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skeleton-detail { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .skeleton-grid { grid-template-columns: 1fr; gap: 18px; }
+}

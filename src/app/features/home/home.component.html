@@ -1,0 +1,257 @@
+<div class="home-page">
+  <!-- Luxury Editorial Hero -->
+  <section class="hero-section">
+    <div class="hero-container">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span>{{ 'hero.badge' | translate }}</span>
+          </div>
+
+          <h1 class="hero-title">
+            {{ 'hero.titleMain' | translate }}
+            <span class="highlight-text">{{ 'hero.titleHighlight' | translate }}</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            {{ 'hero.subtitle' | translate }}
+          </p>
+
+          <div class="hero-actions">
+            <a routerLink="/cars/showroom" class="btn btn-primary hero-cta-primary">
+              <span>{{ 'hero.exploreCta' | translate }}</span>
+              <i class="fas fa-arrow-left nav-arrow" aria-hidden="true"></i>
+            </a>
+            <a routerLink="/account" [queryParams]="{ addCar: '1' }" class="btn hero-btn-secondary">
+              <i class="fas fa-plus" aria-hidden="true"></i>
+              <span>{{ 'hero.sellCta' | translate }}</span>
+            </a>
+          </div>
+
+          <!-- Luxury Search Console -->
+          <div class="hero-search-box">
+            <div class="search-input-group">
+              <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+              <input
+                type="text"
+                [(ngModel)]="searchQuery"
+                (keyup.enter)="onSearch()"
+                [placeholder]="'hero.searchPlaceholder' | translate"
+              />
+            </div>
+
+            <div class="search-select-group">
+              <select [(ngModel)]="selectedOperationType" aria-label="Operation type">
+                <option value="">{{ 'hero.allOperations' | translate }}</option>
+                <option value="Sale">{{ 'hero.forSaleOnly' | translate }}</option>
+                <option value="Rent">{{ 'hero.forRentOnly' | translate }}</option>
+              </select>
+            </div>
+
+            <div class="search-select-group">
+              <select [(ngModel)]="selectedBrand" aria-label="Brand">
+                <option value="">{{ 'hero.allBrands' | translate }}</option>
+                <option *ngFor="let brand of carBrands" [value]="brand">{{ brand }}</option>
+              </select>
+            </div>
+
+            <button type="button" (click)="onSearch()" class="btn btn-primary btn-search">
+              {{ 'hero.searchBtn' | translate }}
+            </button>
+          </div>
+
+          <!-- Authentic Platform Pillars -->
+          <div class="hero-pillars">
+            <div class="pillar-item">
+              <i class="fas fa-gem" aria-hidden="true"></i>
+              <span>{{ 'stats.verifiedCars' | translate }}</span>
+            </div>
+            <div class="pillar-item">
+              <i class="fas fa-sliders" aria-hidden="true"></i>
+              <span>{{ 'stats.certifiedInspect' | translate }}</span>
+            </div>
+            <div class="pillar-item">
+              <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+              <span>{{ 'stats.happyClients' | translate }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brand & Category Strip -->
+  <section class="brand-strip-section">
+    <div class="section-container">
+      <div class="brand-strip-inner">
+        <div class="brand-strip-label">
+          <span class="section-tag">BRANDS</span>
+          <h2>{{ translation.currentLang === 'en' ? 'Browse by Marque' : 'تصفح حسب الماركة' }}</h2>
+        </div>
+        <div class="brand-row">
+          <button type="button" class="brand-chip" *ngFor="let brand of carBrands" (click)="searchBrand(brand)">
+            {{ brand }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Showroom Cars Section -->
+  <section class="section showroom-section">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <span class="section-tag">{{ 'showroom.tag' | translate }}</span>
+          <h2 class="section-title">{{ 'showroom.title' | translate }}</h2>
+        </div>
+        <a routerLink="/cars/showroom" class="see-all-link">
+          <span>{{ 'showroom.viewAll' | translate }}</span>
+          <i class="fas fa-arrow-left nav-arrow" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div class="cars-grid" *ngIf="!loading && !error && showroomCars.length > 0">
+        <app-car-card
+          *ngFor="let car of showroomCars; trackBy: trackShowroom"
+          [car]="car"
+          [modelType]="'Car'"
+        ></app-car-card>
+      </div>
+
+      <app-skeleton *ngIf="loading" [count]="3" type="card" label="جارٍ تحميل سيارات المعرض"></app-skeleton>
+
+      <div *ngIf="error && !loading" class="empty-box" role="alert">
+        <p>{{ error }}</p>
+        <button type="button" class="btn btn-primary" (click)="fetchFeaturedCars()">إعادة المحاولة</button>
+      </div>
+
+      <div *ngIf="!loading && !error && showroomCars.length === 0" class="empty-box">
+        <p>{{ 'showroom.empty' | translate }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive 3D Studio + Editorial Discover -->
+  <section class="studio-showcase-section">
+    <div class="section-container">
+      <div class="studio-layout">
+        <div class="studio-copy">
+          <span class="section-tag">{{ 'banner3d.tag' | translate }}</span>
+          <h2>{{ 'banner3d.title' | translate }}</h2>
+          <p>{{ 'homePromo.discover.description' | translate }}</p>
+          <a routerLink="/cars/showroom" class="btn btn-primary">
+            <span>{{ 'homePromo.discover.cta' | translate }}</span>
+            <i class="fas fa-arrow-left nav-arrow" aria-hidden="true"></i>
+          </a>
+        </div>
+        <div class="studio-stage">
+          <app-three-banner></app-three-banner>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- User Marketplace Section -->
+  <section class="section user-marketplace-section">
+    <div class="section-container">
+      <div class="section-header">
+        <div>
+          <span class="section-tag alt">{{ 'userMarket.tag' | translate }}</span>
+          <h2 class="section-title">{{ 'userMarket.title' | translate }}</h2>
+        </div>
+        <div class="section-actions">
+          <a routerLink="/cars/user-cars" class="see-all-link">
+            <span>{{ 'userMarket.viewAll' | translate }}</span>
+            <i class="fas fa-arrow-left nav-arrow" aria-hidden="true"></i>
+          </a>
+          <a routerLink="/account" [queryParams]="{ addCar: '1' }" class="btn btn-outline">{{ 'userMarket.sellCta' | translate }}</a>
+        </div>
+      </div>
+
+      <div class="cars-grid" *ngIf="!loading && !error && userCars.length > 0">
+        <app-car-card
+          *ngFor="let car of userCars; trackBy: trackUser"
+          [car]="car"
+          [modelType]="'Caruser'"
+        ></app-car-card>
+      </div>
+
+      <app-skeleton *ngIf="loading" [count]="3" type="card" label="جارٍ تحميل سيارات الملاك"></app-skeleton>
+
+      <div *ngIf="!loading && userCars.length === 0" class="empty-box">
+        <p>{{ 'userMarket.empty' | translate }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editorial Promo: Sell Your Car -->
+  <section class="home-promo-section">
+    <div class="section-container">
+      <div class="home-promo-card">
+        <div class="home-promo-media">
+          <img
+            src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=88"
+            [alt]="'homePromo.sell.imageAlt' | translate"
+            loading="lazy"
+          />
+        </div>
+        <div class="home-promo-copy">
+          <span class="section-tag">{{ 'homePromo.sell.eyebrow' | translate }}</span>
+          <h2>{{ 'homePromo.sell.title' | translate }}</h2>
+          <p>{{ 'homePromo.sell.description' | translate }}</p>
+          <a routerLink="/account" [queryParams]="{ addCar: '1' }" class="btn btn-navy">
+            <span>{{ 'homePromo.sell.cta' | translate }}</span>
+            <i class="fas fa-arrow-left nav-arrow" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Value Pillars -->
+  <section class="section features-section">
+    <div class="section-container">
+      <div class="features-grid">
+        <article class="feature-card">
+          <span class="feature-icon"><i class="fas fa-gauge-high" aria-hidden="true"></i></span>
+          <h3>{{ 'feature.inspection.title' | translate }}</h3>
+          <p>{{ 'feature.inspection.desc' | translate }}</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon"><i class="fas fa-bag-shopping" aria-hidden="true"></i></span>
+          <h3>{{ 'feature.instant.title' | translate }}</h3>
+          <p>{{ 'feature.instant.desc' | translate }}</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+          <h3>{{ 'feature.safe.title' | translate }}</h3>
+          <p>{{ 'feature.safe.desc' | translate }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-bleed Showroom Trust Banner -->
+  <section class="home-promo-trust">
+    <img
+      class="home-promo-trust-image"
+      src="https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=2000&q=88"
+      [alt]="'homePromo.trust.imageAlt' | translate"
+      loading="lazy"
+    />
+    <div class="home-promo-trust-overlay"></div>
+    <div class="section-container">
+      <div class="trust-copy">
+        <span class="trust-eyebrow">{{ 'homePromo.trust.eyebrow' | translate }}</span>
+        <h2>{{ 'homePromo.trust.title' | translate }}</h2>
+        <p>{{ 'homePromo.trust.description' | translate }}</p>
+        <a routerLink="/cars/showroom" class="btn btn-primary">
+          <span>{{ 'homePromo.trust.cta' | translate }}</span>
+          <i class="fas fa-arrow-left nav-arrow" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

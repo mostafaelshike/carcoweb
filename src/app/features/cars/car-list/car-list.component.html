@@ -1,0 +1,159 @@
+<div class="cars-page">
+  <div class="cars-container">
+    <!-- Category / Collection Header -->
+    <header class="cars-header">
+      <div class="header-copy">
+        <span class="header-eyebrow">
+          {{ selectedCategory === 'user' ? ('userMarket.tag' | translate) : ('showroom.tag' | translate) }}
+        </span>
+        <h1>
+          {{ selectedCategory === 'user' ? ('cars.userTitle' | translate) : ('cars.showroomTitle' | translate) }}
+        </h1>
+        <p>
+          {{ selectedCategory === 'user' ? ('cars.userSubtitle' | translate) : ('cars.showroomSubtitle' | translate) }}
+        </p>
+      </div>
+
+      <nav class="car-source-nav" [attr.aria-label]="'cars.categoryFilter' | translate">
+        <button
+          type="button"
+          [class.active]="selectedCategory === 'showroom'"
+          [attr.aria-pressed]="selectedCategory === 'showroom'"
+          (click)="selectCategory('showroom')"
+        >
+          <i class="fas fa-gem" aria-hidden="true"></i>
+          <span>{{ 'cars.sourceShowroom' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          [class.active]="selectedCategory === 'user'"
+          [attr.aria-pressed]="selectedCategory === 'user'"
+          (click)="selectCategory('user')"
+        >
+          <i class="fas fa-user-check" aria-hidden="true"></i>
+          <span>{{ 'cars.sourceUser' | translate }}</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Layout: Sidebar Filters + Main Grid -->
+    <div class="cars-layout" [class.filters-open]="filtersOpen">
+      <button
+        class="mobile-filter-toggle"
+        type="button"
+        [attr.aria-expanded]="filtersOpen"
+        aria-controls="car-filters"
+        (click)="filtersOpen = !filtersOpen"
+      >
+        <span><i class="fas fa-sliders" aria-hidden="true"></i>{{ 'cars.filters' | translate }}</span>
+        <i class="fas" [ngClass]="filtersOpen ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i>
+      </button>
+
+      <!-- Filter Sidebar -->
+      <aside class="filter-sidebar" id="car-filters">
+        <div class="sidebar-box">
+          <div class="sidebar-header">
+            <h3><i class="fas fa-sliders" aria-hidden="true"></i> {{ 'cars.filters' | translate }}</h3>
+            <button type="button" (click)="resetFilters()" class="btn-reset">{{ 'cars.reset' | translate }}</button>
+          </div>
+
+          <!-- Search Input -->
+          <div class="filter-group">
+            <label>{{ 'cars.searchLabel' | translate }}</label>
+            <div class="input-wrapper">
+              <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+              <input
+                type="text"
+                [(ngModel)]="searchQuery"
+                (ngModelChange)="onSearchInputChange()"
+                [placeholder]="'cars.searchPlaceholder' | translate"
+              />
+            </div>
+          </div>
+
+          <!-- Operation Type -->
+          <div class="filter-group">
+            <label>{{ 'cars.transaction' | translate }}</label>
+            <div class="radio-buttons">
+              <label class="radio-btn" [class.active]="selectedOperationType === ''">
+                <input type="radio" name="opType" [(ngModel)]="selectedOperationType" value="" (change)="applyFilters()" />
+                {{ 'cars.allTypes' | translate }}
+              </label>
+              <label class="radio-btn" [class.active]="selectedOperationType === 'Sale'">
+                <input type="radio" name="opType" [(ngModel)]="selectedOperationType" value="Sale" (change)="applyFilters()" />
+                {{ 'cars.sale' | translate }}
+              </label>
+              <label class="radio-btn" [class.active]="selectedOperationType === 'Rent'">
+                <input type="radio" name="opType" [(ngModel)]="selectedOperationType" value="Rent" (change)="applyFilters()" />
+                {{ 'cars.rent' | translate }}
+              </label>
+            </div>
+          </div>
+
+          <!-- Price Range -->
+          <div class="filter-group">
+            <label>{{ 'cars.priceRange' | translate }}</label>
+            <div class="price-inputs">
+              <input type="number" [(ngModel)]="minPrice" (ngModelChange)="applyFilters()" [placeholder]="'cars.minPrice' | translate" />
+              <input type="number" [(ngModel)]="maxPrice" (ngModelChange)="applyFilters()" [placeholder]="'cars.maxPrice' | translate" />
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Results Area -->
+      <main class="results-main">
+        <!-- Top Toolbar -->
+        <div class="results-toolbar">
+          <span class="results-count">
+            {{ 'cars.foundCount' | translate }} <strong>{{ filteredCars.length }}</strong> {{ 'cars.vehiclesCount' | translate }}
+          </span>
+
+          <div class="sort-wrapper">
+            <label>{{ 'cars.sortBy' | translate }}</label>
+            <select [(ngModel)]="sortBy" (change)="applyFilters()">
+              <option value="newest">{{ 'cars.sortNewest' | translate }}</option>
+              <option value="price-low">{{ 'cars.sortPriceLow' | translate }}</option>
+              <option value="price-high">{{ 'cars.sortPriceHigh' | translate }}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Cars Grid -->
+        <div class="cars-grid" *ngIf="!loading && !error && filteredCars.length > 0">
+          <app-car-card
+            *ngFor="let item of filteredCars; trackBy: trackCar"
+            [car]="item.carData"
+            [modelType]="item.modelType"
+          ></app-car-card>
+        </div>
+
+        <!-- Loading State -->
+        <app-skeleton *ngIf="loading" [count]="6" type="card" label="جارٍ تحميل السيارات"></app-skeleton>
+
+        <!-- Error State -->
+        <div *ngIf="error && !loading" class="empty-state" role="alert">
+          <i class="fas fa-triangle-exclamation empty-icon" aria-hidden="true"></i>
+          <h3>تعذر تحميل المعرض</h3>
+          <p>{{ error }}</p>
+          <button type="button" (click)="loadAllCars()" class="btn btn-primary">إعادة المحاولة</button>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!loading && !error && filteredCars.length === 0" class="empty-state">
+          <i class="fas fa-car-side empty-icon" aria-hidden="true"></i>
+          <h3>{{ 'cars.noResults' | translate }}</h3>
+          <p>{{ 'cars.noResultsSub' | translate }}</p>
+          <button type="button" (click)="resetFilters()" class="btn btn-primary">{{ 'cars.showAllBtn' | translate }}</button>
+        </div>
+
+        <app-pagination
+          [page]="page"
+          [hasNext]="hasNext"
+          [alwaysVisible]="!loading && !error && allCars.length > 0"
+          (pageChange)="changePage($event)"
+        ></app-pagination>
+      </main>
+    </div>
+  </div>
+</div>

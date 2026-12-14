@@ -1,0 +1,127 @@
+<main class="cart-page">
+  <div class="section-container">
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">{{ 'cart.eyebrow' | translate }}</span>
+        <h1>{{ 'cart.title' | translate }}</h1>
+        <p>{{ 'cart.subtitle' | translate }}</p>
+      </div>
+
+      <button
+        *ngIf="(items$ | async)?.length"
+        type="button"
+        class="btn btn-outline btn-clear"
+        (click)="clearAll()"
+      >
+        <i class="fas fa-trash-can" aria-hidden="true"></i>
+        <span>{{ 'cart.clear' | translate }}</span>
+      </button>
+    </header>
+
+    <ng-container *ngIf="items$ | async as items">
+      <div class="cart-layout" *ngIf="items.length > 0; else emptyCart">
+        <!-- Items List -->
+        <section class="cart-items" aria-label="Cart items">
+          <article class="cart-row" *ngFor="let item of items; trackBy: trackItem">
+            <button type="button" class="row-media" (click)="openDetails(item)" [attr.aria-label]="item.name">
+              <img *ngIf="item.image; else noThumb" [src]="item.image" [alt]="item.name" loading="lazy" />
+              <ng-template #noThumb>
+                <div class="thumb-placeholder"><i class="fas fa-car-side" aria-hidden="true"></i></div>
+              </ng-template>
+            </button>
+
+            <div class="row-info">
+              <div class="row-badges">
+                <span class="op-pill" [class.rent]="item.orderType === 'Rent'">
+                  {{ item.orderType === 'Rent' ? ('carCard.operation.rent' | translate) : ('carCard.operation.sale' | translate) }}
+                </span>
+                <span class="source-pill">
+                  {{ item.modelType === 'Caruser' ? ('cars.sourceUser' | translate) : ('cars.sourceShowroom' | translate) }}
+                </span>
+              </div>
+
+              <button type="button" class="row-title" (click)="openDetails(item)">{{ item.name }}</button>
+
+              <div class="row-specs" *ngIf="item.year || item.transmission || item.fuelType">
+                <span *ngIf="item.year">{{ item.year }}</span>
+                <span *ngIf="item.transmission">{{ item.transmission }}</span>
+                <span *ngIf="item.fuelType">{{ item.fuelType }}</span>
+              </div>
+
+              <div class="row-unit-price">
+                {{ item.price | number }} {{ 'carCard.currency' | translate }}
+                <small *ngIf="item.orderType === 'Rent'">{{ 'carCard.perDay' | translate }}</small>
+              </div>
+            </div>
+
+            <div class="row-controls">
+              <div class="qty-group">
+                <span class="qty-caption">{{ item.orderType === 'Rent' ? ('detail.rentalDays' | translate) : ('detail.quantity' | translate) }}</span>
+                <div class="qty-stepper">
+                  <button type="button" (click)="decrement(item)" aria-label="Decrease">
+                    <i class="fas fa-minus" aria-hidden="true"></i>
+                  </button>
+                  <span>{{ item.quantity }}</span>
+                  <button type="button" (click)="increment(item)" [disabled]="item.quantity >= 30" aria-label="Increase">
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="line-total">
+                <strong>{{ (item.price * item.quantity) | number }}</strong>
+                <small>{{ 'carCard.currency' | translate }}</small>
+              </div>
+
+              <button type="button" class="btn-remove" (click)="remove(item)" [attr.aria-label]="'cart.remove' | translate">
+                <i class="fas fa-xmark" aria-hidden="true"></i>
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <!-- Order Summary -->
+        <aside class="summary-card">
+          <h2>{{ 'cart.summaryTitle' | translate }}</h2>
+
+          <div class="summary-rows">
+            <div class="summary-line">
+              <span>{{ 'cart.itemsTotal' | translate }}</span>
+              <strong>{{ count$ | async }}</strong>
+            </div>
+            <div class="summary-line total">
+              <span>{{ 'cart.subtotal' | translate }}</span>
+              <strong>{{ (subtotal$ | async) | number }} {{ 'carCard.currency' | translate }}</strong>
+            </div>
+          </div>
+
+          <p class="summary-note">
+            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+            <span>{{ 'cart.feesNote' | translate }}</span>
+          </p>
+
+          <button type="button" class="btn btn-primary btn-checkout" (click)="proceedToCheckout()">
+            <span>{{ 'cart.checkoutBtn' | translate }}</span>
+            <i class="fas fa-arrow-left nav-arrow" aria-hidden="true"></i>
+          </button>
+
+          <a routerLink="/cars/showroom" class="btn btn-outline btn-continue">
+            {{ 'cart.continueShopping' | translate }}
+          </a>
+        </aside>
+      </div>
+
+      <ng-template #emptyCart>
+        <section class="empty-cart-card">
+          <div class="empty-icon"><i class="fas fa-bag-shopping" aria-hidden="true"></i></div>
+          <h2>{{ 'cart.emptyTitle' | translate }}</h2>
+          <p>{{ 'cart.emptyDesc' | translate }}</p>
+          <a routerLink="/cars/showroom" class="btn btn-primary">
+            {{ 'cart.exploreBtn' | translate }}
+            <i class="fas fa-arrow-left nav-arrow" aria-hidden="true"></i>
+          </a>
+        </section>
+      </ng-template>
+    </ng-container>
+  </div>
+</main>

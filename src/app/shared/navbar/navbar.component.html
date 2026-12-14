@@ -1,0 +1,195 @@
+<header class="header-nav" [class.scrolled]="isScrolled">
+  <div class="nav-container">
+    <!-- Brand Identity -->
+    <a routerLink="/home" class="brand-logo" aria-label="CARCO Home">
+      <span class="brand-mark" aria-hidden="true">
+        <img src="carco.svg" alt="" />
+      </span>
+      <span class="brand-wordmark">
+        <span class="logo-text">CARCO</span>
+        <span class="logo-sub">{{ 'brand.tagline' | translate }}</span>
+      </span>
+    </a>
+
+    <!-- Primary Navigation -->
+    <nav class="nav-links" aria-label="Main Navigation">
+      <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+        {{ 'nav.home' | translate }}
+      </a>
+      <a routerLink="/cars/showroom" routerLinkActive="active">
+        {{ 'nav.showroomCars' | translate }}
+      </a>
+      <a routerLink="/cars/user-cars" routerLinkActive="active">
+        {{ 'nav.userCars' | translate }}
+      </a>
+      <a routerLink="/about" routerLinkActive="active">{{ 'nav.about' | translate }}</a>
+      <a routerLink="/services" routerLinkActive="active">{{ 'nav.services' | translate }}</a>
+      <a routerLink="/contact" routerLinkActive="active">{{ 'nav.contact' | translate }}</a>
+    </nav>
+
+    <!-- Search, Cart, Language & Auth -->
+    <div class="nav-actions">
+      <form class="nav-search" (submit)="submitSearch($event)" role="search">
+        <i class="fas fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input
+          type="search"
+          name="q"
+          [(ngModel)]="searchQuery"
+          [placeholder]="'nav.searchPlaceholder' | translate"
+          [attr.aria-label]="'nav.search' | translate"
+        />
+        <button
+          *ngIf="searchQuery"
+          type="button"
+          class="search-clear"
+          (click)="clearSearch()"
+          aria-label="Clear search"
+        >
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <a routerLink="/cart" routerLinkActive="active" class="nav-cart-btn" [attr.aria-label]="'nav.cart' | translate">
+        <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+        <span class="nav-cart-badge" *ngIf="(cartCount$ | async) as count">{{ count }}</span>
+      </a>
+
+      <button type="button" (click)="toggleLanguage()" class="btn-lang-toggle" title="Switch Language">
+        <i class="fas fa-globe" aria-hidden="true"></i>
+        <span>{{ 'nav.language' | translate }}</span>
+      </button>
+
+      <ng-container *ngIf="currentUser$ | async as user; else guestTpl">
+        <a *ngIf="user.role === 'admin'" href="http://localhost:4201/admin" class="btn-account-pill">
+          <i class="fas fa-shield-halved" aria-hidden="true"></i>
+          <span>{{ 'nav.adminDashboard' | translate }}</span>
+        </a>
+        <a *ngIf="user.role === 'user'" routerLink="/account" routerLinkActive="active" class="btn-account-pill">
+          <span class="user-initial">{{ user.fullName.charAt(0) || 'C' }}</span>
+          <span>{{ 'nav.myAccount' | translate }}</span>
+        </a>
+
+        <button type="button" (click)="requestLogout()" class="btn-logout" [title]="'nav.logout' | translate" [attr.aria-label]="'nav.logout' | translate">
+          <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+        </button>
+      </ng-container>
+
+      <ng-template #guestTpl>
+        <div class="auth-links">
+          <a routerLink="/auth/login" class="btn-login">{{ 'nav.login' | translate }}</a>
+          <a routerLink="/auth/register" class="btn-register-pill">{{ 'nav.register' | translate }}</a>
+        </div>
+      </ng-template>
+
+      <button
+        class="mobile-toggle"
+        type="button"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="isMobileMenuOpen"
+        aria-controls="mobile-navigation"
+        aria-label="Toggle Menu"
+      >
+        <i class="fas" [ngClass]="isMobileMenuOpen ? 'fa-times' : 'fa-bars'" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu-backdrop" *ngIf="isMobileMenuOpen" (click)="closeMobileMenu()" aria-hidden="true"></div>
+
+<nav
+  id="mobile-navigation"
+  class="mobile-menu"
+  [class.open]="isMobileMenuOpen"
+  [attr.aria-hidden]="!isMobileMenuOpen"
+  [attr.inert]="isMobileMenuOpen ? null : ''"
+  aria-label="Mobile Navigation"
+>
+  <div class="mobile-menu-top">
+    <a routerLink="/home" class="mobile-menu-brand" (click)="closeMobileMenu()">
+      <span class="brand-mark" aria-hidden="true"><img src="carco.svg" alt="" /></span>
+      <span>CARCO</span>
+    </a>
+    <button type="button" class="mobile-menu-close" (click)="closeMobileMenu()" aria-label="Close Menu">
+      <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <form class="mobile-search" (submit)="submitSearch($event)" role="search">
+    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+    <input
+      type="search"
+      name="mobileQ"
+      [(ngModel)]="searchQuery"
+      [placeholder]="'nav.searchPlaceholder' | translate"
+    />
+  </form>
+
+  <div class="mobile-menu-links">
+    <span class="mobile-menu-label">{{ 'nav.mobileExplore' | translate }}</span>
+    <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="closeMobileMenu()">
+      <i class="fas fa-house" aria-hidden="true"></i><span>{{ 'nav.home' | translate }}</span>
+    </a>
+    <a routerLink="/cars/showroom" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="fas fa-gem" aria-hidden="true"></i><span>{{ 'nav.showroomCars' | translate }}</span>
+    </a>
+    <a routerLink="/cars/user-cars" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="fas fa-car-side" aria-hidden="true"></i><span>{{ 'nav.userCars' | translate }}</span>
+    </a>
+    <a routerLink="/cart" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="fas fa-bag-shopping" aria-hidden="true"></i>
+      <span>{{ 'nav.cart' | translate }}</span>
+      <span class="mobile-cart-count" *ngIf="(cartCount$ | async) as count">{{ count }}</span>
+    </a>
+    <a routerLink="/about" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="fas fa-circle-info" aria-hidden="true"></i><span>{{ 'nav.about' | translate }}</span>
+    </a>
+    <a routerLink="/services" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i><span>{{ 'nav.services' | translate }}</span>
+    </a>
+    <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()">
+      <i class="fas fa-headset" aria-hidden="true"></i><span>{{ 'nav.contact' | translate }}</span>
+    </a>
+  </div>
+
+  <div class="mobile-menu-account">
+    <span class="mobile-menu-label">{{ 'nav.mobileAccount' | translate }}</span>
+    <button type="button" (click)="toggleLanguage(); closeMobileMenu()" class="mobile-lang-btn">
+      <span><i class="fas fa-globe" aria-hidden="true"></i>{{ 'nav.language' | translate }}</span>
+      <i class="fas fa-chevron-left language-chevron" aria-hidden="true"></i>
+    </button>
+    <ng-container *ngIf="currentUser$ | async as user; else mobileGuest">
+      <a *ngIf="user.role === 'admin'" href="http://localhost:4201/admin" class="mobile-action-link" (click)="closeMobileMenu()">
+        <i class="fas fa-shield-halved" aria-hidden="true"></i>{{ 'nav.adminDashboard' | translate }}
+      </a>
+      <a *ngIf="user.role === 'user'" routerLink="/account" class="mobile-action-link" (click)="closeMobileMenu()">
+        <i class="fas fa-user" aria-hidden="true"></i>{{ 'nav.myAccount' | translate }}
+      </a>
+      <button type="button" (click)="requestLogout()" class="mobile-btn-logout">
+        <i class="fas fa-right-from-bracket" aria-hidden="true"></i>{{ 'nav.logout' | translate }}
+      </button>
+    </ng-container>
+    <ng-template #mobileGuest>
+      <div class="mobile-auth-actions">
+        <a routerLink="/auth/login" class="mobile-action-link" (click)="closeMobileMenu()">
+          <i class="fas fa-arrow-right-to-bracket" aria-hidden="true"></i>{{ 'nav.login' | translate }}
+        </a>
+        <a routerLink="/auth/register" class="mobile-action-link register" (click)="closeMobileMenu()">
+          <i class="fas fa-user-plus" aria-hidden="true"></i>{{ 'nav.register' | translate }}
+        </a>
+      </div>
+    </ng-template>
+  </div>
+</nav>
+
+<div class="logout-confirm-backdrop" *ngIf="isLogoutConfirmOpen" (click)="cancelLogout()">
+  <section class="logout-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="logout-confirm-title" (click)="$event.stopPropagation()">
+    <div class="logout-dialog-icon"><i class="fas fa-right-from-bracket" aria-hidden="true"></i></div>
+    <h2 id="logout-confirm-title">{{ 'nav.logoutConfirmTitle' | translate }}</h2>
+    <p>{{ 'nav.logoutConfirmBody' | translate }}</p>
+    <div class="logout-confirm-actions">
+      <button type="button" class="logout-cancel-button" (click)="cancelLogout()">{{ 'nav.cancel' | translate }}</button>
+      <button type="button" class="logout-accept-button" (click)="confirmLogout()">{{ 'nav.logout' | translate }}</button>
+    </div>
+  </section>
+</div>

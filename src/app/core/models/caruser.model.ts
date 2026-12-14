@@ -1,0 +1,33 @@
+export interface Caruser {
+  _id?: string;
+  images: string[];
+  name: string;
+  description?: string;
+  price: number;
+  originalPrice?: number;
+  discount?: number;
+  discountPercentage?: number;
+  stock?: number;
+  type: 'Sale' | 'Rent';
+  status?: string;
+  kilometers?: number;
+  addedDate?: string | Date;
+  factoryCondition?: string;
+  doors?: number;
+  modification?: string;
+  horsepower?: number;
+  engineCapacity?: number;
+  fuelType?: string;
+  transmission?: string;
+  year?: number;
+  color?: string;
+  features?: string[];
+  isApproved?: boolean;
+  owner?: string | { _id: string; fullName: string; email: string };
+  ownerName: string;
+  ownerPhone: string;
+  ownerEmail?: string;
+  ownerAddress?: any;
+  createdAt?: string;
+  updatedAt?: string;
+}

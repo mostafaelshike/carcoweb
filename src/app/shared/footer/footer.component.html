@@ -1,0 +1,79 @@
+<footer class="site-footer">
+  <div class="footer-container">
+    <div class="footer-grid">
+      <!-- Brand Column -->
+      <div class="footer-col brand-col">
+        <a routerLink="/home" class="footer-brand">
+          <span class="footer-brand-mark" aria-hidden="true">
+            <img src="carco.svg" alt="" />
+          </span>
+          <div>
+            <span class="footer-logo-text">CARCO</span>
+            <span class="footer-tagline">{{ 'brand.tagline' | translate }}</span>
+          </div>
+        </a>
+        <p class="brand-desc">
+          {{ 'footer.aboutText' | translate }}
+        </p>
+        <div class="footer-meta-pill">
+          <i class="fas fa-location-dot" aria-hidden="true"></i>
+          <span>{{ 'footer.location' | translate }}</span>
+          <span class="dot-sep" aria-hidden="true">•</span>
+          <span>{{ 'footer.hours' | translate }}</span>
+        </div>
+      </div>
+
+      <!-- Explore Column -->
+      <div class="footer-col">
+        <h3 class="footer-heading">{{ 'footer.exploreLinks' | translate }}</h3>
+        <ul class="footer-links">
+          <li><a routerLink="/home">{{ 'nav.home' | translate }}</a></li>
+          <li><a routerLink="/cars/showroom">{{ 'nav.showroomCars' | translate }}</a></li>
+          <li><a routerLink="/cars/user-cars">{{ 'nav.userCars' | translate }}</a></li>
+          <li><a routerLink="/account" [queryParams]="{ addCar: '1' }">{{ 'nav.sellCar' | translate }}</a></li>
+          <li><a routerLink="/cart">{{ 'nav.cart' | translate }}</a></li>
+        </ul>
+      </div>
+
+      <!-- Company Column -->
+      <div class="footer-col">
+        <h3 class="footer-heading">{{ 'footer.companyLinks' | translate }}</h3>
+        <ul class="footer-links">
+          <li><a routerLink="/about">{{ 'nav.about' | translate }}</a></li>
+          <li><a routerLink="/services">{{ 'nav.services' | translate }}</a></li>
+          <li><a routerLink="/contact">{{ 'nav.contact' | translate }}</a></li>
+          <li><a routerLink="/account">{{ 'nav.myAccount' | translate }}</a></li>
+        </ul>
+      </div>
+
+      <!-- Concierge & Contact Column -->
+      <div class="footer-col contact-col">
+        <h3 class="footer-heading">{{ 'footer.contact' | translate }}</h3>
+        <a href="tel:+201000000000" class="contact-row">
+          <span class="contact-icon"><i class="fas fa-phone" aria-hidden="true"></i></span>
+          <span dir="ltr">{{ 'footer.phone' | translate }}</span>
+        </a>
+        <a href="mailto:info@carco.com" class="contact-row">
+          <span class="contact-icon"><i class="fas fa-envelope" aria-hidden="true"></i></span>
+          <span>{{ 'footer.email' | translate }}</span>
+        </a>
+        <div class="social-row" aria-label="CARCO Links">
+          <a routerLink="/contact" aria-label="Contact CARCO"><i class="fas fa-headset" aria-hidden="true"></i></a>
+          <a routerLink="/cars/showroom" aria-label="Showroom"><i class="fas fa-car-side" aria-hidden="true"></i></a>
+          <a routerLink="/services" aria-label="Services"><i class="fas fa-shield-halved" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {{ currentYear }} CARCO. {{ 'footer.rights' | translate }}</p>
+      <div class="footer-bottom-links">
+        <a routerLink="/about">{{ 'nav.about' | translate }}</a>
+        <span>·</span>
+        <a routerLink="/services">{{ 'nav.services' | translate }}</a>
+        <span>·</span>
+        <a routerLink="/contact">{{ 'nav.contact' | translate }}</a>
+      </div>
+    </div>
+  </div>
+</footer>

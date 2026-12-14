@@ -1,0 +1,84 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <a routerLink="/home" class="auth-brand">
+        <span class="auth-brand-mark" aria-hidden="true"><img src="carco.svg" alt="" /></span>
+        <span class="auth-logo-text">CARCO</span>
+      </a>
+      <h2>حساب جديد</h2>
+      <p>قم بإنشاء حسابك للانضمام لعالم السيارات الفاخرة</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label>الاسم الكامل</label>
+        <div class="input-wrapper">
+          <i class="fas fa-user input-icon"></i>
+          <input 
+            type="text" 
+            formControlName="fullName" 
+            placeholder="مثال: يوسف أحمد"
+            [class.is-invalid]="registerForm.get('fullName')?.invalid && registerForm.get('fullName')?.touched"
+          />
+        </div>
+        <span class="error-text" *ngIf="registerForm.get('fullName')?.invalid && registerForm.get('fullName')?.touched">
+          يرجى كتابة الاسم الكامل (3 حروف على الأقل)
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <div class="input-wrapper">
+          <i class="fas fa-envelope input-icon"></i>
+          <input 
+            type="email" 
+            formControlName="email" 
+            placeholder="example@domain.com"
+            [class.is-invalid]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched"
+          />
+        </div>
+        <span class="error-text" *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+          يرجى إدخال بريد إلكتروني صحيح
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <div class="input-wrapper">
+          <i class="fas fa-lock input-icon"></i>
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            formControlName="password" 
+            placeholder="••••••••"
+            [class.is-invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+            [attr.aria-pressed]="showPassword"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+              <circle cx="12" cy="12" r="2.5"></circle>
+              <path *ngIf="showPassword" d="M4 4l16 16"></path>
+            </svg>
+          </button>
+        </div>
+        <span class="error-text" *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+          كلمة المرور يجب أن تكون 6 أحرف/أرقام على الأقل
+        </span>
+      </div>
+
+      <button type="submit" class="btn-auth-submit" [disabled]="loading">
+        <span *ngIf="!loading">إنشاء الحساب <i class="fas fa-user-plus"></i></span>
+        <span *ngIf="loading"><i class="fas fa-spinner fa-spin"></i> جاري الإنشاء...</span>
+      </button>
+
+      <div class="auth-footer">
+        لديك حساب بالفعل؟ <a routerLink="/auth/login">تسجيل الدخول</a>
+      </div>
+    </form>
+  </div>
+</div>

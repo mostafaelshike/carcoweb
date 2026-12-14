@@ -1,0 +1,95 @@
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  inset-inline-start: 24px;
+  z-index: 12000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(380px, calc(100% - 32px));
+  pointer-events: none;
+}
+
+.toast-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-light);
+  border-inline-start-width: 4px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(14px);
+  animation: slideIn 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 1.05rem;
+}
+
+.toast-card.success { border-inline-start-color: #15803D; }
+.toast-card.error { border-inline-start-color: #DC2626; }
+.toast-card.warning { border-inline-start-color: #A16207; }
+.toast-card.info { border-inline-start-color: #1D4ED8; }
+
+.toast-card.success .toast-icon { color: #15803D; background: #F0FDF4; }
+.toast-card.error .toast-icon { color: #DC2626; background: #FEF2F2; }
+.toast-card.warning .toast-icon { color: #A16207; background: #FFFBEB; }
+.toast-card.info .toast-icon { color: #1D4ED8; background: #EDF4FF; }
+
+.toast-content { flex: 1; min-width: 0; }
+
+.toast-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.toast-msg {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  font-size: 0.9rem;
+}
+
+.toast-close:hover { color: var(--text-primary); }
+
+@media (max-width: 640px) {
+  .toast-container {
+    bottom: 16px;
+    inset-inline: 16px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-card { animation: none; }
+}

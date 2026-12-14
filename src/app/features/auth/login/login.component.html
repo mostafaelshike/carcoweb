@@ -1,0 +1,68 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <a routerLink="/home" class="auth-brand">
+        <span class="auth-brand-mark" aria-hidden="true"><img src="carco.svg" alt="" /></span>
+        <span class="auth-logo-text">CARCO</span>
+      </a>
+      <h2>تسجيل الدخول</h2>
+      <p>أهلاً بك مجدداً، يرجى إدخال بيانات حسابك للمتابعة</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <div class="input-wrapper">
+          <i class="fas fa-envelope input-icon"></i>
+          <input 
+            type="email" 
+            formControlName="email" 
+            placeholder="example@domain.com"
+            [class.is-invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+          />
+        </div>
+        <span class="error-text" *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+          يرجى إدخال بريد إلكتروني صحيح
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <div class="input-wrapper">
+          <i class="fas fa-lock input-icon"></i>
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            formControlName="password" 
+            placeholder="••••••••"
+            [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+            [attr.aria-pressed]="showPassword"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+              <circle cx="12" cy="12" r="2.5"></circle>
+              <path *ngIf="showPassword" d="M4 4l16 16"></path>
+            </svg>
+          </button>
+        </div>
+        <span class="error-text" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+          يرجى إدخال كلمة المرور
+        </span>
+      </div>
+
+      <button type="submit" class="btn-auth-submit" [disabled]="loading">
+        <span *ngIf="!loading">تسجيل الدخول <i class="fas fa-arrow-left"></i></span>
+        <span *ngIf="loading"><i class="fas fa-spinner fa-spin"></i> جاري التحقق...</span>
+      </button>
+
+      <div class="auth-footer">
+        ليس لديك حساب بعد؟ <a routerLink="/auth/register">إنشاء حساب جديد</a>
+      </div>
+    </form>
+  </div>
+</div>

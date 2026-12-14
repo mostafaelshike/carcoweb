@@ -1,0 +1,30 @@
+<div class="banner-3d-wrapper">
+  <!-- 3D WebGL Canvas Stage -->
+  <div class="canvas-container">
+    <canvas #canvas3d></canvas>
+    
+    <!-- 3D Interactive Badge -->
+    <div class="badge-3d-hint">
+      <span class="pulse-dot"></span>
+      <span>{{ 'banner3d.subtitle' | translate }}</span>
+    </div>
+  </div>
+
+  <!-- Soft Customization Bar -->
+  <div class="banner-controls">
+    <div class="color-picker-group">
+      <span class="control-label">{{ 'banner3d.tag' | translate }}</span>
+      <div class="color-options">
+        <button 
+          *ngFor="let col of availableColors" 
+          class="color-btn"
+          [class.active]="selectedColor === col.hex"
+          [style.background-color]="col.hex"
+          (click)="selectColor(col.hex)"
+          [title]="col.nameKey | translate"
+        >
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

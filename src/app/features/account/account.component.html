@@ -1,0 +1,367 @@
+<main class="account-page">
+  <div class="account-container">
+    <!-- Profile Header -->
+    <section class="profile-header">
+      <div class="profile-avatar">{{ currentUser?.fullName?.charAt(0) || 'C' }}</div>
+      <div class="profile-copy">
+        <span class="eyebrow">حساب CARCO</span>
+        <h1>أهلًا، {{ currentUser?.fullName || 'عضو CARCO' }}</h1>
+        <p>{{ currentUser?.email }}</p>
+      </div>
+      <button type="button" class="btn btn-primary add-car-button" (click)="openAddCarModal()">
+        <i class="fas fa-plus" aria-hidden="true"></i>
+        <span>أضف سيارتك</span>
+      </button>
+    </section>
+
+    <!-- Quick Action Banners -->
+    <section class="account-banners" aria-label="خدمات CARCO">
+      <article class="account-banner sell-banner">
+        <div class="banner-copy">
+          <span>اعرض سيارتك</span>
+          <h2>اعرض سيارتك بأسلوب احترافي</h2>
+          <p>أضف صور ومواصفات سيارتك، وخلي إعلانك يوصل للمهتمين مباشرة.</p>
+          <button type="button" (click)="openAddCarModal()">ابدأ الإعلان <i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+        </div>
+      </article>
+      <article class="account-banner browse-banner">
+        <div class="banner-copy">
+          <span>اكتشف المعرض</span>
+          <h2>ابحث عن سيارتك القادمة</h2>
+          <p>تصفح سيارات المعرض والملاك واختر الأنسب لذوقك.</p>
+          <button type="button" (click)="browseCars()">تصفح المعرض <i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Workspace Tabs -->
+    <nav class="account-tabs" aria-label="أقسام الحساب">
+      <button type="button" [class.active]="activeTab === 'listings'" (click)="setTab('listings')">
+        <i class="fas fa-car-side" aria-hidden="true"></i>
+        <span>سياراتي</span>
+        <span class="tab-count" *ngIf="cars.length">{{ cars.length }}</span>
+      </button>
+      <button type="button" [class.active]="activeTab === 'orders'" (click)="setTab('orders')">
+        <i class="fas fa-receipt" aria-hidden="true"></i>
+        <span>طلباتي</span>
+        <span class="tab-count" *ngIf="orders.length">{{ orders.length }}</span>
+      </button>
+    </nav>
+
+    <!-- Tab 1: My Car Listings -->
+    <section class="account-content" *ngIf="activeTab === 'listings'">
+      <header class="cars-heading">
+        <div>
+          <span class="eyebrow">إدارة إعلاناتك</span>
+          <h2>سياراتي المعروضة</h2>
+          <p>تابع حالة اعتماد إعلاناتك، أو حدّث بيانات وصور سياراتك في أي وقت.</p>
+        </div>
+        <div class="cars-count" *ngIf="cars.length || page > 1">
+          <strong>{{ cars.length }}</strong>
+          <span>صفحة {{ page }}</span>
+        </div>
+      </header>
+
+      <div class="load-error" *ngIf="loadError" role="alert">
+        <span>{{ loadError }}</span>
+        <button type="button" (click)="loadCars()">إعادة المحاولة</button>
+      </div>
+
+      <div class="cars-grid" *ngIf="!loadingCars && cars.length">
+        <article class="account-car-card" *ngFor="let car of cars">
+          <div class="car-image-wrap">
+            <img *ngIf="car.images?.length; else imagePlaceholder" [src]="car.images[0]" [alt]="car.name" loading="lazy" />
+            <ng-template #imagePlaceholder>
+              <div class="image-placeholder">CARCO</div>
+            </ng-template>
+            <span class="listing-type">{{ car.type === 'Rent' ? 'للإيجار' : 'للبيع' }}</span>
+            <span class="listing-status" [class.published]="car.isApproved && !isSold(car)" [class.sold]="isSold(car)">
+              {{ carStatusLabel(car) }}
+            </span>
+          </div>
+          <div class="car-card-body">
+            <div class="car-title-row">
+              <h3>{{ car.name }}</h3>
+              <span class="car-year" *ngIf="car.year">{{ car.year }}</span>
+            </div>
+            <div class="car-meta">
+              <span *ngIf="car.kilometers !== undefined">{{ car.kilometers | number }} كم</span>
+              <span *ngIf="car.transmission">{{ car.transmission }}</span>
+              <span *ngIf="car.fuelType">{{ car.fuelType }}</span>
+            </div>
+            <p class="car-price">{{ car.price | number }} <small>ج.م</small></p>
+            <div class="car-actions">
+              <button type="button" class="edit-button" (click)="openEditCarModal(car)">تعديل</button>
+              <button type="button" class="delete-button" [disabled]="deletingCarId !== null" (click)="requestDeleteCar(car)">
+                {{ deletingCarId === car._id ? 'جارٍ الحذف...' : 'حذف' }}
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <app-skeleton *ngIf="loadingCars" [count]="3" type="card" label="جارٍ تحميل سياراتك"></app-skeleton>
+
+      <div class="empty-state" *ngIf="!loadingCars && !loadError && cars.length === 0 && page === 1">
+        <h3>لم تقم بإضافة أي سيارة بعد</h3>
+        <p>أضف سيارتك الأولى وشارك تفاصيلها وصورها مع المهتمين.</p>
+        <button type="button" class="btn btn-primary" (click)="openAddCarModal()">أضف أول سيارة</button>
+      </div>
+
+      <div class="empty-state" *ngIf="!loadingCars && !loadError && cars.length === 0 && page > 1">
+        <h3>لا توجد إعلانات في هذه الصفحة</h3>
+        <button type="button" class="btn btn-outline" (click)="changePage(-1)">العودة للصفحة السابقة</button>
+      </div>
+
+      <nav class="pagination" *ngIf="cars.length || page > 1" aria-label="صفحات سياراتي">
+        <button type="button" (click)="changePage(-1)" [disabled]="page === 1 || loadingCars">السابق</button>
+        <span>الصفحة {{ page }}</span>
+        <button type="button" (click)="changePage(1)" [disabled]="!hasNextPage || loadingCars">التالي</button>
+      </nav>
+    </section>
+
+    <!-- Tab 2: My Orders -->
+    <section class="account-content" *ngIf="activeTab === 'orders'">
+      <header class="cars-heading">
+        <div>
+          <span class="eyebrow">سجل الطلبات والحجوزات</span>
+          <h2>طلباتي</h2>
+          <p>تابع حالة طلبات الشراء والإيجار الخاصة بك وراجع تفاصيل كل طلب.</p>
+        </div>
+        <button type="button" class="btn btn-outline" (click)="loadOrders()" [disabled]="loadingOrders">
+          <i class="fas fa-rotate" aria-hidden="true"></i>
+          <span>تحديث</span>
+        </button>
+      </header>
+
+      <div class="load-error" *ngIf="ordersError" role="alert">
+        <span>{{ ordersError }}</span>
+        <button type="button" (click)="loadOrders()">إعادة المحاولة</button>
+      </div>
+
+      <app-skeleton *ngIf="loadingOrders" [count]="3" type="table" label="جارٍ تحميل طلباتك"></app-skeleton>
+
+      <div class="orders-list" *ngIf="!loadingOrders && orders.length > 0">
+        <article class="order-card" *ngFor="let order of orders">
+          <button type="button" class="order-thumb" (click)="openOrderProduct(order)">
+            <img *ngIf="orderProductImage(order); else orderNoImg" [src]="orderProductImage(order)" [alt]="orderProductName(order)" loading="lazy" />
+            <ng-template #orderNoImg>
+              <i class="fas fa-car-side" aria-hidden="true"></i>
+            </ng-template>
+          </button>
+
+          <div class="order-main">
+            <div class="order-top">
+              <button type="button" class="order-title" (click)="openOrderProduct(order)">{{ orderProductName(order) }}</button>
+              <app-status-badge [status]="order.status"></app-status-badge>
+            </div>
+
+            <div class="order-meta">
+              <span><i class="fas fa-tag" aria-hidden="true"></i> {{ order.orderType === 'Rent' ? 'طلب إيجار' : 'طلب شراء' }}</span>
+              <span><i class="fas fa-credit-card" aria-hidden="true"></i> {{ order.payment.method }}</span>
+              <span *ngIf="order.createdAt"><i class="fas fa-calendar" aria-hidden="true"></i> {{ order.createdAt | date:'mediumDate' }}</span>
+              <span *ngIf="order.rentStart && order.rentEnd">
+                <i class="fas fa-clock" aria-hidden="true"></i>
+                {{ order.rentStart | date:'shortDate' }} → {{ order.rentEnd | date:'shortDate' }}
+              </span>
+            </div>
+
+            <div class="order-customer" *ngIf="order.customerDetails">
+              <span>{{ order.customerDetails.fullName }}</span>
+              <span>·</span>
+              <span>{{ order.customerDetails.phone }}</span>
+              <span>·</span>
+              <span>{{ order.customerDetails.city }} - {{ order.customerDetails.address }}</span>
+            </div>
+          </div>
+
+          <div class="order-side">
+            <div class="order-price">{{ order.price | number }} <small>ج.م</small></div>
+            <button *ngIf="canEditOrder(order)" type="button" class="edit-button" (click)="openEditOrderModal(order)">
+              تعديل بيانات التواصل
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <div class="empty-state" *ngIf="!loadingOrders && !ordersError && orders.length === 0">
+        <h3>لا توجد طلبات مسجلة حتى الآن</h3>
+        <p>تصفح سيارات CARCO وأضف اختيارك إلى السلة أو أرسل طلب شراء أو إيجار.</p>
+        <button type="button" class="btn btn-primary" (click)="browseCars()">استكشف المعرض</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Add / Edit Car Modal -->
+<div class="modal-backdrop" *ngIf="modalOpen" (click)="closeModal()">
+  <section class="car-modal" role="dialog" aria-modal="true" aria-labelledby="car-modal-title" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div>
+        <span class="eyebrow">{{ isEditing ? 'تحديث بيانات الإعلان' : 'إعلان جديد' }}</span>
+        <h2 id="car-modal-title">{{ isEditing ? 'تعديل سيارتك' : 'اعرض سيارتك' }}</h2>
+      </div>
+      <button type="button" class="close-button" aria-label="إغلاق" [disabled]="submitting" (click)="closeModal()">×</button>
+    </header>
+    <p class="modal-note">الإعلان الجديد أو المعدّل سيظهر للجمهور فور مراجعته واعتماده.</p>
+
+    <form class="car-form" [formGroup]="carForm" (ngSubmit)="submitCar()">
+      <p class="form-error full" *ngIf="formError" role="alert">{{ formError }}</p>
+      <label>اسم السيارة
+        <input formControlName="name" maxlength="150" placeholder="مثال: Toyota Corolla" (input)="clearFieldError('name')" />
+        <small class="field-error" *ngIf="fieldError('name') as error">{{ error }}</small>
+      </label>
+      <label>السعر بالجنيه
+        <input type="number" formControlName="price" min="0" placeholder="السعر" (input)="clearFieldError('price')" />
+        <small class="field-error" *ngIf="fieldError('price') as error">{{ error }}</small>
+      </label>
+      <label>نوع الإعلان
+        <select formControlName="type" (change)="clearFieldError('type')">
+          <option value="Sale">بيع</option>
+          <option value="Rent">إيجار</option>
+        </select>
+        <small class="field-error" *ngIf="fieldError('type') as error">{{ error }}</small>
+      </label>
+      <label>سنة الصنع
+        <input type="number" formControlName="year" min="1886" max="2100" (input)="clearFieldError('year')" />
+        <small class="field-error" *ngIf="fieldError('year') as error">{{ error }}</small>
+      </label>
+      <label>الكيلومترات
+        <input type="number" formControlName="kilometers" min="0" (input)="clearFieldError('kilometers')" />
+      </label>
+      <label>قوة المحرك (حصان)
+        <input type="number" formControlName="horsepower" min="1" max="5000" (input)="clearFieldError('horsepower')" />
+      </label>
+      <label>سعة المحرك (لتر)
+        <input type="number" formControlName="engineCapacity" min="0" max="20" step="0.1" (input)="clearFieldError('engineCapacity')" />
+      </label>
+      <label>ناقل الحركة
+        <select formControlName="transmission">
+          <option *ngFor="let transmission of transmissions" [value]="transmission">{{ transmission }}</option>
+        </select>
+      </label>
+      <label>نوع الوقود
+        <select formControlName="fuelType">
+          <option *ngFor="let fuel of fuelTypes" [value]="fuel">{{ fuel }}</option>
+        </select>
+      </label>
+      <label>حالة السيارة
+        <select formControlName="factoryCondition">
+          <option *ngFor="let condition of conditions" [value]="condition">{{ condition }}</option>
+        </select>
+      </label>
+      <label>اللون
+        <select formControlName="color">
+          <option *ngFor="let color of colors" [value]="color">{{ color }}</option>
+        </select>
+      </label>
+      <label>عدد الأبواب
+        <input type="number" formControlName="doors" min="1" max="10" />
+      </label>
+      <label>التعديل
+        <input formControlName="modification" />
+      </label>
+      <label class="full">وصف السيارة
+        <textarea formControlName="description" rows="3" placeholder="أضف تفاصيل تساعد المهتمين بالسيارة"></textarea>
+      </label>
+
+      <section class="features-section full">
+        <h3>المميزات</h3>
+        <div class="feature-list">
+          <label *ngFor="let feature of popularFeatures">
+            <input type="checkbox" [checked]="selectedFeatures.includes(feature)" (change)="toggleFeature(feature)" />
+            {{ feature }}
+          </label>
+        </div>
+        <div class="custom-feature">
+          <input [(ngModel)]="customFeature" [ngModelOptions]="{standalone: true}" placeholder="ميزة أخرى" />
+          <button type="button" (click)="addCustomFeature()">إضافة</button>
+        </div>
+        <div class="feature-tags" *ngIf="selectedFeatures.length">
+          <button type="button" *ngFor="let feature of selectedFeatures" (click)="removeFeature(feature)">{{ feature }} <span>×</span></button>
+        </div>
+      </section>
+
+      <label class="full">صور السيارة (حتى 5 صور)
+        <input type="file" multiple accept="image/jpeg,image/png,image/webp" (change)="onImagesSelected($event)" />
+        <small>JPG أو PNG أو WebP · الحد الأقصى 10 ميجابايت · {{ existingImages.length + selectedFiles.length }} من 5</small>
+        <small class="field-error" *ngIf="imageError">{{ imageError }}</small>
+      </label>
+      <div class="image-previews full" *ngIf="existingImages.length || imagePreviews.length">
+        <div *ngFor="let image of existingImages; let index = index">
+          <img [src]="image" alt="صورة السيارة" />
+          <button type="button" (click)="removeExistingImage(index)" aria-label="إزالة الصورة">×</button>
+        </div>
+        <div *ngFor="let image of imagePreviews; let index = index">
+          <img [src]="image" alt="معاينة صورة السيارة" />
+          <button type="button" (click)="removeNewImage(index)" aria-label="إزالة الصورة">×</button>
+        </div>
+      </div>
+
+      <label>اسم المالك
+        <input formControlName="ownerName" maxlength="100" />
+        <small class="field-error" *ngIf="fieldError('ownerName') as error">{{ error }}</small>
+      </label>
+      <label>رقم الهاتف
+        <input type="tel" formControlName="ownerPhone" maxlength="30" placeholder="رقم للتواصل" />
+        <small class="field-error" *ngIf="fieldError('ownerPhone') as error">{{ error }}</small>
+      </label>
+      <label>البريد الإلكتروني
+        <input type="email" formControlName="ownerEmail" />
+        <small class="field-error" *ngIf="fieldError('ownerEmail') as error">{{ error }}</small>
+      </label>
+      <label>العنوان
+        <input formControlName="ownerAddress" />
+      </label>
+
+      <div class="modal-actions full">
+        <button type="button" class="btn btn-outline" [disabled]="submitting" (click)="closeModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting">
+          {{ submitting ? 'جارٍ الحفظ...' : (isEditing ? 'حفظ التعديلات' : 'إرسال للمراجعة') }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- Edit Order Modal -->
+<div class="modal-backdrop" *ngIf="editingOrder" (click)="closeEditOrderModal()">
+  <section class="car-modal small-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div>
+        <span class="eyebrow">تحديث الطلب</span>
+        <h2>تعديل بيانات التواصل والتسليم</h2>
+      </div>
+      <button type="button" class="close-button" aria-label="إغلاق" [disabled]="savingOrder" (click)="closeEditOrderModal()">×</button>
+    </header>
+
+    <form class="car-form" [formGroup]="editOrderForm" (ngSubmit)="saveOrderUpdate()">
+      <label>الاسم بالكامل <input formControlName="fullName" /></label>
+      <label>البريد الإلكتروني <input type="email" formControlName="email" /></label>
+      <label>رقم الهاتف <input formControlName="phone" /></label>
+      <label>المدينة <input formControlName="city" /></label>
+      <label class="full">العنوان بالتفصيل <input formControlName="address" /></label>
+      <div class="modal-actions full">
+        <button type="button" class="btn btn-outline" [disabled]="savingOrder" (click)="closeEditOrderModal()">إلغاء</button>
+        <button type="submit" class="btn btn-primary" [disabled]="savingOrder">
+          {{ savingOrder ? 'جارٍ الحفظ...' : 'حفظ التغييرات' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="confirm-backdrop" *ngIf="carPendingDeletion" (click)="cancelDeleteCar()">
+  <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-car-title" (click)="$event.stopPropagation()">
+    <h2 id="delete-car-title">تأكيد حذف الإعلان</h2>
+    <p>هل أنت متأكد من حذف إعلان «{{ carPendingDeletion.name }}»؟ لا يمكن التراجع عن هذا الإجراء.</p>
+    <p class="confirm-error" *ngIf="deleteError" role="alert">{{ deleteError }}</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-outline" [disabled]="deletingCarId !== null" (click)="cancelDeleteCar()">إلغاء</button>
+      <button type="button" class="delete-confirm-button" [disabled]="deletingCarId !== null" (click)="confirmDeleteCar()">
+        {{ deletingCarId ? 'جارٍ الحذف...' : 'حذف الإعلان' }}
+      </button>
+    </div>
+  </section>
+</div>
